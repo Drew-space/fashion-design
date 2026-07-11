@@ -36,7 +36,17 @@ export default function NewProductPage() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  // ── Form state ────────────────────────────────────────────────────
+  // // ── Form state ────────────────────────────────────────────────────
+  // const [form, setForm] = useState({
+  //   name: "",
+  //   price: "",
+  //   categoryId: "",
+  //   tag: "None",
+  //   description: "",
+  //   details: [""],
+  //   sizes: [] as string[],
+  // });
+
   const [form, setForm] = useState({
     name: "",
     price: "",
@@ -45,6 +55,7 @@ export default function NewProductPage() {
     description: "",
     details: [""],
     sizes: [] as string[],
+    stock: "", // add this
   });
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -117,6 +128,7 @@ export default function NewProductPage() {
       return toast.error("Upload at least one image");
     if (!form.name) return toast.error("Product name is required");
     if (!form.categoryId) return toast.error("Please select a category");
+    if (!form.stock) return toast.error("Stock quantity is required");
     if (!form.price) return toast.error("Price is required");
     if (form.sizes.length === 0)
       return toast.error("Please select at least one size");
@@ -125,6 +137,20 @@ export default function NewProductPage() {
     try {
       setUploading(true);
       const imageIds = await uploadImages();
+
+      // await createProduct({
+      //   name: form.name,
+      //   price: Number(form.price),
+      //   categoryId: form.categoryId as Id<"categories">,
+      //   tag:
+      //     form.tag === "None"
+      //       ? undefined
+      //       : (form.tag as "New" | "Sale" | "Limited"),
+      //   description: form.description,
+      //   details: form.details.filter((d) => d.trim() !== ""),
+      //   sizes: form.sizes as any,
+      //   images: imageIds,
+      // });
 
       await createProduct({
         name: form.name,
@@ -138,6 +164,7 @@ export default function NewProductPage() {
         details: form.details.filter((d) => d.trim() !== ""),
         sizes: form.sizes as any,
         images: imageIds,
+        stock: Number(form.stock), // add this
       });
 
       toast.success("Product added successfully!");
@@ -265,6 +292,7 @@ export default function NewProductPage() {
                 </SelectContent>
               </Select>
             </div>
+
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs">Price ($) *</Label>
               <Input
@@ -274,6 +302,19 @@ export default function NewProductPage() {
                 placeholder="e.g. 1900"
                 value={form.price}
                 onChange={(e) => set("price", e.target.value)}
+                required
+                className="h-9 text-sm"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Stock Quantity *</Label>
+              <Input
+                type="number"
+                min={0}
+                step="1"
+                placeholder="e.g. 25"
+                value={form.stock}
+                onChange={(e) => set("stock", e.target.value)}
                 required
                 className="h-9 text-sm"
               />

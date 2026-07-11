@@ -51,6 +51,15 @@ export default function EditProductPage({
   const [uploading, setUploading] = useState(false);
 
   // ── Form state ────────────────────────────────────────────────────
+  // const [form, setForm] = useState({
+  //   name: "",
+  //   price: "",
+  //   categoryId: "",
+  //   tag: "None",
+  //   description: "",
+  //   details: [""],
+  //   sizes: [] as string[],
+  // });
   const [form, setForm] = useState({
     name: "",
     price: "",
@@ -59,9 +68,9 @@ export default function EditProductPage({
     description: "",
     details: [""],
     sizes: [] as string[],
+    stock: "", // add this
   });
 
-  // ── Pre-fill once product loads ──────────────────────────────────
   useEffect(() => {
     if (!product) return;
     setForm({
@@ -72,9 +81,25 @@ export default function EditProductPage({
       description: product.description,
       details: product.details.length ? product.details : [""],
       sizes: product.sizes,
+      stock: product.stock.toString(), // add this
     });
     setExistingImages(product.images);
   }, [product]);
+
+  // ── Pre-fill once product loads ──────────────────────────────────
+  // useEffect(() => {
+  //   if (!product) return;
+  //   setForm({
+  //     name: product.name,
+  //     price: product.price.toString(),
+  //     categoryId: product.categoryId,
+  //     tag: product.tag ?? "None",
+  //     description: product.description,
+  //     details: product.details.length ? product.details : [""],
+  //     sizes: product.sizes,
+  //   });
+  //   setExistingImages(product.images);
+  // }, [product]);
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -176,7 +201,23 @@ export default function EditProductPage({
         details: form.details.filter((d) => d.trim() !== ""),
         sizes: form.sizes as any,
         images: finalImages,
+        stock: Number(form.stock), // add this
       });
+
+      // await updateProduct({
+      //   id: id as Id<"products">,
+      //   name: form.name,
+      //   price: Number(form.price),
+      //   categoryId: form.categoryId as Id<"categories">,
+      //   tag:
+      //     form.tag === "None"
+      //       ? undefined
+      //       : (form.tag as "New" | "Sale" | "Limited"),
+      //   description: form.description,
+      //   details: form.details.filter((d) => d.trim() !== ""),
+      //   sizes: form.sizes as any,
+      //   images: finalImages,
+      // });
 
       toast.success("Product updated!");
       router.push("/admin");
@@ -342,6 +383,30 @@ export default function EditProductPage({
                 step="0.01"
                 value={form.price}
                 onChange={(e) => set("price", e.target.value)}
+                required
+                className="h-9 text-sm"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Price ($) *</Label>
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                value={form.price}
+                onChange={(e) => set("price", e.target.value)}
+                required
+                className="h-9 text-sm"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Stock Quantity *</Label>
+              <Input
+                type="number"
+                min={0}
+                step="1"
+                value={form.stock}
+                onChange={(e) => set("stock", e.target.value)}
                 required
                 className="h-9 text-sm"
               />

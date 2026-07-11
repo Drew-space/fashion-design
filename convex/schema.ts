@@ -97,6 +97,7 @@ export default defineSchema({
     tag: v.optional(
       v.union(v.literal("New"), v.literal("Sale"), v.literal("Limited")),
     ),
+    stock: v.number(),
     description: v.string(),
     details: v.array(v.string()), // bullet-point spec list — fabric, fit, origin
     sizes: v.array(

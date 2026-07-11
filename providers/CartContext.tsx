@@ -15,6 +15,7 @@ export type CartItem = {
   size: string;
   quantity: number;
   image: string;
+  stock: number; // add this
 };
 
 type CartContextType = {
@@ -38,12 +39,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
+  // const addItem = useCallback((newItem: Omit<CartItem, "quantity">) => {
+  //   setItems((prev) => {
+  //     const existing = prev.find(
+  //       (i) => i.id === newItem.id && i.size === newItem.size,
+  //     );
+  //     if (existing) {
+  //       return prev.map((i) =>
+  //         i.id === newItem.id && i.size === newItem.size
+  //           ? { ...i, quantity: i.quantity + 1 }
+  //           : i,
+  //       );
+  //     }
+  //     return [...prev, { ...newItem, quantity: 1 }];
+  //   });
+  //   setIsOpen(true);
+  // }, []);
+
   const addItem = useCallback((newItem: Omit<CartItem, "quantity">) => {
     setItems((prev) => {
       const existing = prev.find(
         (i) => i.id === newItem.id && i.size === newItem.size,
       );
       if (existing) {
+        if (existing.quantity >= existing.stock) return prev; // already maxed
         return prev.map((i) =>
           i.id === newItem.id && i.size === newItem.size
             ? { ...i, quantity: i.quantity + 1 }
@@ -59,12 +78,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((i) => !(i.id === id && i.size === size)));
   }, []);
 
+  // const updateQty = useCallback(
+  //   (id: string, size: string, quantity: number) => {
+  //     if (quantity < 1) return;
+  //     setItems((prev) =>
+  //       prev.map((i) =>
+  //         i.id === id && i.size === size ? { ...i, quantity } : i,
+  //       ),
+  //     );
+  //   },
+  //   [],
+  // );
   const updateQty = useCallback(
     (id: string, size: string, quantity: number) => {
       if (quantity < 1) return;
       setItems((prev) =>
         prev.map((i) =>
-          i.id === id && i.size === size ? { ...i, quantity } : i,
+          i.id === id && i.size === size
+            ? { ...i, quantity: Math.min(quantity, i.stock) } // clamp here
+            : i,
         ),
       );
     },

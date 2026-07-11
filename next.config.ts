@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "neighborly-loris-715.convex.cloud",
+        hostname: "beloved-eel-97.convex.cloud",
         pathname: "/api/storage/**",
       },
       {
