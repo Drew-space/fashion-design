@@ -17,28 +17,6 @@ const tagValidator = v.optional(
   v.union(v.literal("New"), v.literal("Sale"), v.literal("Limited")),
 );
 
-// Resolves a product doc (with categoryId + storage IDs) into the shape
-// your frontend expects — category slug as a string, images as URLs.
-// async function resolveProduct(ctx: any, product: any) {
-//   const category = await ctx.db.get(product.categoryId);
-//   const images = await Promise.all(
-//     product.images.map((id: string) => ctx.storage.getUrl(id)),
-//   );
-
-//   return {
-//     _id: product._id,
-//     name: product.name,
-//     slug: product.slug,
-//     price: product.price,
-//     category: category?.slug ?? null,
-//     tag: product.tag,
-//     description: product.description,
-//     details: product.details,
-//     sizes: product.sizes,
-//     images: images.filter((url): url is string => url !== null),
-//   };
-// }
-
 async function resolveProduct(ctx: any, product: any) {
   const category = await ctx.db.get(product.categoryId);
   const images = await Promise.all(
@@ -146,36 +124,6 @@ export const listAdmin = query({
     );
   },
 });
-
-// For the admin edit form — same as getRawById but with image URLs
-// resolved alongside their storage IDs, so the form can preview existing
-// images while still knowing which storageId to keep or remove.
-// export const getForEdit = query({
-//   args: { id: v.id("products") },
-//   handler: async (ctx, { id }) => {
-//     const product = await ctx.db.get(id);
-//     if (!product) return null;
-
-//     const images = await Promise.all(
-//       product.images.map(async (storageId) => ({
-//         storageId,
-//         url: await ctx.storage.getUrl(storageId),
-//       })),
-//     );
-
-//     return {
-//       _id: product._id,
-//       name: product.name,
-//       price: product.price,
-//       categoryId: product.categoryId,
-//       tag: product.tag,
-//       description: product.description,
-//       details: product.details,
-//       sizes: product.sizes,
-//       images,
-//     };
-//   },
-// });
 
 export const getForEdit = query({
   args: { id: v.id("products") },

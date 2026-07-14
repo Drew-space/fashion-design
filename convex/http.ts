@@ -92,6 +92,25 @@ const paystackWebhook = httpAction(async (ctx, request) => {
 
   const event = JSON.parse(body);
 
+  // if (event.event === "charge.success") {
+  //   const metadata = event.data.metadata;
+
+  //   if (metadata.items) {
+  //     // cart checkout
+  //     for (const item of metadata.items) {
+  //       await ctx.runMutation(internal.products.decrementStock, {
+  //         productId: item.productId,
+  //         quantity: Number(item.quantity),
+  //       });
+  //     }
+  //   } else {
+  //     // single "Buy Now" checkout
+  //     await ctx.runMutation(internal.products.decrementStock, {
+  //       productId: metadata.productId,
+  //       quantity: Number(metadata.quantity),
+  //     });
+  //   }
+  // }
   if (event.event === "charge.success") {
     const metadata = event.data.metadata;
 
@@ -110,8 +129,14 @@ const paystackWebhook = httpAction(async (ctx, request) => {
         quantity: Number(metadata.quantity),
       });
     }
-  }
 
+    // ── Mark the order as paid ──
+    if (metadata.orderId) {
+      await ctx.runMutation(internal.orders.markPaid, {
+        orderId: metadata.orderId,
+      });
+    }
+  }
   return new Response("OK", { status: 200 });
 });
 

@@ -1,9 +1,41 @@
+// "use client";
+
+// import * as React from "react";
+// import Link from "next/link";
+// import { usePathname } from "next/navigation";
+// import { LayoutDashboard, Shirt, PlusCircle, Tag, Globe } from "lucide-react";
+// import {
+//   Sidebar,
+//   SidebarContent,
+//   SidebarGroup,
+//   SidebarGroupContent,
+//   SidebarHeader,
+//   SidebarMenu,
+//   SidebarMenuButton,
+//   SidebarMenuItem,
+//   SidebarRail,
+//   SidebarFooter,
+// } from "@/components/ui/sidebar";
+
+// const navItems = [
+//   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+//   { title: "Add Product", url: "/admin/products/new", icon: PlusCircle },
+//   { title: "Categories", url: "/admin/categories", icon: Tag },
+// ];
+
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Shirt, PlusCircle, Tag, Globe } from "lucide-react";
+import {
+  LayoutDashboard,
+  Shirt,
+  PlusCircle,
+  Tag,
+  Globe,
+  ClipboardList,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +51,7 @@ import {
 
 const navItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+  { title: "Orders", url: "/admin/orders", icon: ClipboardList }, // add this
   { title: "Add Product", url: "/admin/products/new", icon: PlusCircle },
   { title: "Categories", url: "/admin/categories", icon: Tag },
 ];
@@ -31,7 +64,7 @@ export function AdminSidebar({
   return (
     <Sidebar {...props}>
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-3">
+        <div className="flex items-center gap-2 px-2 py-3 font-inter">
           <div
             className="flex h-8 w-8 items-center justify-center rounded-md text-white"
             style={{ background: "var(--black)" }}
@@ -47,7 +80,7 @@ export function AdminSidebar({
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="font-inter">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>

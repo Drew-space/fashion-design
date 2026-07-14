@@ -161,16 +161,6 @@ export default function AdminDashboardPage() {
                         <EllipsisVertical className="h-3 w-3 text-gray-700" />
                       </DropdownMenuTrigger>
 
-                      {/*                       
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className="h-6 w-6 rounded-full bg-white/90 hover:bg-white shadow-sm"
-                        >
-                          <EllipsisVertical className="h-3 w-3 text-gray-700" />
-                        </Button>
-                      </DropdownMenuTrigger> */}
                       <DropdownMenuContent align="end" className="w-44 text-xs">
                         <DropdownMenuItem
                           className="text-xs"
@@ -181,7 +171,7 @@ export default function AdminDashboardPage() {
                           Edit product
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                 
+
                         <AlertDialog>
                           <AlertDialogTrigger
                             render={

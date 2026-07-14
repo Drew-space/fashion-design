@@ -2,6 +2,9 @@
 // import { useState } from "react";
 // import Image from "next/image";
 // import Link from "next/link";
+// import { useAction } from "convex/react";
+// import { useUser } from "@clerk/nextjs";
+// import { api } from "@/convex/_generated/api";
 
 // import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 // import { useCart } from "@/providers/CartContext";
@@ -17,17 +20,22 @@
 //   details: string[];
 //   sizes: string[];
 //   images: string[];
+//   stock: number; // add this
 // };
 
 // type Props = { product: Product };
 
 // export default function ProductDetail({ product }: Props) {
-//   // ...everything else in this file stays exactly the same
 //   const [selectedImage, setSelectedImage] = useState(0);
 //   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 //   const [sizeError, setSizeError] = useState(false);
 //   const [added, setAdded] = useState(false);
+//   const [buying, setBuying] = useState(false);
 //   const { addItem } = useCart();
+//   const { user } = useUser();
+//   const initializePayment = useAction(api.paystack.initializePayment);
+
+//   const isOutOfStock = product.stock < 1;
 
 //   const handleAddToCart = () => {
 //     if (!selectedSize) {
@@ -35,6 +43,7 @@
 //       return;
 //     }
 //     setSizeError(false);
+
 //     addItem({
 //       id: product._id,
 //       slug: product.slug,
@@ -42,6 +51,7 @@
 //       price: product.price,
 //       size: selectedSize,
 //       image: product.images[0],
+//       stock: product.stock, // add this
 //     });
 //     setAdded(true);
 //     setTimeout(() => setAdded(false), 2000);
@@ -51,11 +61,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAction } from "convex/react";
-import { useUser } from "@clerk/nextjs";
-import { api } from "@/convex/_generated/api";
+import { useRouter } from "next/navigation";
 
-import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { useCart } from "@/providers/CartContext";
 
 type Product = {
@@ -69,7 +76,7 @@ type Product = {
   details: string[];
   sizes: string[];
   images: string[];
-  stock: number; // add this
+  stock: number;
 };
 
 type Props = { product: Product };
@@ -79,10 +86,8 @@ export default function ProductDetail({ product }: Props) {
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [sizeError, setSizeError] = useState(false);
   const [added, setAdded] = useState(false);
-  const [buying, setBuying] = useState(false);
   const { addItem } = useCart();
-  const { user } = useUser();
-  const initializePayment = useAction(api.paystack.initializePayment);
+  const router = useRouter();
 
   const isOutOfStock = product.stock < 1;
 
@@ -92,14 +97,6 @@ export default function ProductDetail({ product }: Props) {
       return;
     }
     setSizeError(false);
-    // addItem({
-    //   id: product._id,
-    //   slug: product.slug,
-    //   name: product.name,
-    //   price: product.price,
-    //   size: selectedSize,
-    //   image: product.images[0],
-    // });
 
     addItem({
       id: product._id,
@@ -108,32 +105,54 @@ export default function ProductDetail({ product }: Props) {
       price: product.price,
       size: selectedSize,
       image: product.images[0],
-      stock: product.stock, // add this
+      stock: product.stock,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const handleBuyNow = async () => {
+  const handleBuyNow = () => {
     if (!selectedSize) {
       setSizeError(true);
       return;
     }
-    if (!user?.primaryEmailAddress?.emailAddress) return;
+    setSizeError(false);
 
-    setBuying(true);
-    try {
-      const { authorizationUrl } = await initializePayment({
-        productId: product._id as any,
-        quantity: 1,
-        email: user.primaryEmailAddress.emailAddress,
-      });
-      window.location.href = authorizationUrl;
-    } catch (err) {
-      console.error(err);
-      setBuying(false);
-    }
+    addItem({
+      id: product._id,
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      size: selectedSize,
+      image: product.images[0],
+      stock: product.stock,
+    });
+
+    router.push("/checkout");
   };
+
+  // ...breadcrumb and image sections stay exactly the same...
+
+  // const handleBuyNow = async () => {
+  //   if (!selectedSize) {
+  //     setSizeError(true);
+  //     return;
+  //   }
+  //   if (!user?.primaryEmailAddress?.emailAddress) return;
+
+  //   setBuying(true);
+  //   try {
+  //     const { authorizationUrl } = await initializePayment({
+  //       productId: product._id as any,
+  //       quantity: 1,
+  //       email: user.primaryEmailAddress.emailAddress,
+  //     });
+  //     window.location.href = authorizationUrl;
+  //   } catch (err) {
+  //     console.error(err);
+  //     setBuying(false);
+  //   }
+  // };
 
   // ...breadcrumb and image sections stay exactly the same...
   return (
@@ -281,16 +300,18 @@ export default function ProductDetail({ product }: Props) {
           </div>
 
           {/* Add to cart */}
-          <button
-            onClick={handleAddToCart}
-            className="w-full font-display text-sm tracking-widest uppercase py-4 mb-4 transition-all duration-300"
-            style={{
-              background: added ? "var(--stone)" : "var(--black)",
-              color: "var(--white)",
-            }}
-          >
-            {added ? "Added to Bag ✓" : "Add to Bag"}
-          </button>
+          {!isOutOfStock && (
+            <button
+              onClick={handleAddToCart}
+              className="w-full font-display text-sm tracking-widest uppercase py-4 mb-4 transition-all duration-300"
+              style={{
+                background: added ? "var(--stone)" : "var(--black)",
+                color: "var(--white)",
+              }}
+            >
+              {added ? "Added to Bag ✓" : "Add to Bag"}
+            </button>
+          )}
 
           {/* Direct WhatsApp buy */}
           {/* <a
@@ -309,7 +330,7 @@ export default function ProductDetail({ product }: Props) {
           </a> */}
 
           {/* Buy Now via Paystack */}
-          <button
+          {/* <button
             onClick={handleBuyNow}
             disabled={isOutOfStock || buying}
             className="w-full font-display text-sm tracking-widest uppercase py-4 mb-8 border flex items-center justify-center gap-3 transition-colors"
@@ -325,6 +346,20 @@ export default function ProductDetail({ product }: Props) {
               : buying
                 ? "Redirecting..."
                 : "Buy Now"}
+          </button> */}
+          {/* Buy Now — straight to checkout */}
+          <button
+            onClick={handleBuyNow}
+            disabled={isOutOfStock}
+            className="w-full font-display text-sm tracking-widest uppercase py-4 mb-8 border flex items-center justify-center gap-3 transition-colors"
+            style={{
+              borderColor: isOutOfStock ? "rgba(0,0,0,0.1)" : "var(--black)",
+              background: isOutOfStock ? "transparent" : "var(--black)",
+              color: isOutOfStock ? "var(--muted)" : "var(--white)",
+              cursor: isOutOfStock ? "not-allowed" : "pointer",
+            }}
+          >
+            {isOutOfStock ? "Out of Stock" : "Buy Now"}
           </button>
 
           {/* Product details accordion */}
