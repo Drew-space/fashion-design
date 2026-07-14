@@ -97,7 +97,7 @@ export default function OrdersPage() {
 
       {orders?.length === 0 && (
         <p className="text-sm" style={{ color: "var(--muted)" }}>
-          You haven't placed any orders yet.
+          You haven&lsquo;t placed any orders yet.
         </p>
       )}
 
